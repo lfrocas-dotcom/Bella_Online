@@ -20,6 +20,7 @@ export function ClaimDetailPanel({claim,profile,onBack}:{claim:ClaimRecord;profi
     return subscribeToClaimEvents(claim.caseNumber,profile.uid,profile.role,setEvents,()=>setEventsError('No se pudo cargar el historial.'));
   },[claim.caseNumber,profile.uid,profile.role]);
   const pending=claim.status==='PENDIENTE_APROBACION';
+  const visibleEvents=events.filter(evt=>admin||evt.action!=='ANALIZADO_IA');
   const canApprove=admin&&pending&&claim.isAiGenerated&&!analysis.loading&&!analysis.error&&analysis.state?.status==='COMPLETADO';
   const decide=async(decision:'APROBADO'|'RECHAZADO')=>{
     if(busy)return;
@@ -66,7 +67,7 @@ export function ClaimDetailPanel({claim,profile,onBack}:{claim:ClaimRecord;profi
     <section className="bg-white border border-[#E7DDE1] rounded-xl p-6 space-y-3">
       <h2 className="font-semibold">Historial del reclamo</h2>
       {eventsError&&<p role="alert" className="text-sm text-red-800">{eventsError}</p>}
-      <ol className="space-y-3">{events.map(evt=><li key={evt.eventId} className="border-t pt-3 text-sm space-y-1">
+      <ol className="space-y-3">{visibleEvents.map(evt=><li key={evt.eventId} className="border-t pt-3 text-sm space-y-1">
         <p className="font-medium">{ACTION_LABELS[evt.action]}</p><p className="text-xs text-[#66545C]">{formatServerTimestamp(evt.createdAt)}{admin?' · '+evt.actorName+' · '+ROLE_LABELS[evt.actorRole]:''}</p>
         {admin&&<><p className="text-xs">{evt.reason}</p><p className="text-xs">Versión {evt.draftVersion} · {evt.eventId}</p></>}
       </li>)}</ol>

@@ -1,6 +1,0 @@
-{
-  "name": "BELLA ONLINE – Gestión Inteligente de Reclamos",
-  "description": "Plataforma base de postventa inteligente para la gestión, trazabilidad y aprobación de reclamos de Bella Online Chile.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

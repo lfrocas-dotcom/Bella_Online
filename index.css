@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAF8F7;
+    color: #21171B;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease,
+      box-shadow 180ms ease, transform 180ms ease, filter 180ms ease;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  :is(button, a, input, textarea, select, summary):focus-visible {
+    outline: 3px solid #B87892;
+    outline-offset: 3px;
+  }
+
+  :is(input:not([type="file"]), textarea, select) {
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  :is(input:not([type="file"]), textarea, select):focus-visible {
+    border-color: #8C3B58;
+    box-shadow: 0 0 0 3px #8C3B5814;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:not(:disabled):hover {
+      filter: brightness(0.96);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px #21171B12;
+    }
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: none;
+  }
+}
+
+.image-dropzone {
+  border: 2px dashed #D8BDCA;
+  border-radius: 16px;
+  padding: 24px;
+  background: #FCF8FA;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.image-dropzone:focus-within,
+.image-dropzone[data-dragging="true"] {
+  border-color: #8C3B58;
+  background: #FAEEF3;
+  box-shadow: 0 0 0 4px #8C3B5810;
+}
+
+.upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 20px;
+  border: 1px solid #8C3B58;
+  border-radius: 10px;
+  background: #8C3B58;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.upload-button:disabled { opacity: 0.55; }
+
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #E5A7AC;
+  border-radius: 10px;
+  background: #FFF7F7;
+  color: #A51D32;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.danger-button:not(:disabled):is(:hover, :focus-visible) {
+  background: #B42338;
+  border-color: #B42338;
+  color: white;
+  box-shadow: 0 4px 12px #B4233826;
+}
+
+.danger-button:focus-visible { outline-color: #B42338; }
+.danger-button:disabled { opacity: 0.5; }
+.danger-button--small { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+
+.ui-spinner { animation: ui-spin 900ms linear infinite; }
+dialog::backdrop { background: #21171B80; backdrop-filter: blur(2px); }
+.ui-enter { animation: ui-enter 200ms ease-out both; }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+@keyframes ui-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):is(:hover, :active) { transform: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

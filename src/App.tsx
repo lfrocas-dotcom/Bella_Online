@@ -422,6 +422,7 @@ export default function App() {
 
           {selectedClaim ? (
             <ClaimDetailPanel
+              key={selectedClaim.caseNumber}
               claim={selectedClaim}
               profile={profile}
               onBack={() => setSelectedCaseNumber(null)}

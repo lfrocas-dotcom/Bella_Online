@@ -24,6 +24,20 @@ beforeEach(async()=>{
   });
 });
 const dbAs=uid=>env.authenticatedContext(uid,{email:`${uid}@test.local`,email_verified:true}).firestore();
+
+for(const collection of ['messages','attachments'])test(`${collection}: privacidad del caso y escrituras solo en servidor`,async()=>{
+  await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'claims',claimId,collection,'sample'),{text:'Privado',dataUrl:'evidencia'}));
+  for(const uid of ['exec','sup'])await assertSucceeds(getDoc(doc(dbAs(uid),'claims',claimId,collection,'sample')));
+  await assertFails(getDoc(doc(dbAs('other'),'claims',claimId,collection,'sample')));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),'claims',claimId,collection,'sample')));
+  for(const uid of ['exec','sup'])await assertFails(setDoc(doc(dbAs(uid),'claims',claimId,collection,'fake'),{text:'Falsificado'}));
+});
+
+test('aprueba respuesta editada en servidor con contacto y adjuntos sin alterar esos datos',async()=>{
+  const edited='Respuesta revisada y ajustada por el administrador para este cliente.';
+  await env.withSecurityRulesDisabled(ctx=>updateDoc(doc(ctx.firestore(),'claims',claimId),{draftResponse:edited,draftVersion:2,contact:{name:'Cliente',phone:'912345678',email:'cliente@example.com',address:'Calle 123'},attachments:[{id:'image',name:'foto.jpg',mime:'image/jpeg',size:100}]}));
+  await assertSucceeds(decide(dbAs('sup'),{snapshot:edited,version:2}));
+});
 async function decide(db,{snapshot='Lamentamos lo ocurrido y revisaremos los antecedentes.',version=1,decision='APROBADO',reason='Revisado'}={}){
   const b=writeBatch(db), eventId='evt_decision';
   b.update(doc(db,'claims',claimId),{status:decision,lastDecisionAt:serverTimestamp(),lastDecisionByUid:'sup',lastDecisionByName:'Supervisor',lastDecisionByEmail:'sup@test.local',lastDecisionReason:reason,lastEventId:eventId,updatedAt:serverTimestamp()});

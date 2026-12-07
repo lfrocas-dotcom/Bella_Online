@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClaimSubmissionService } from './claims-service.mjs';
 
-const input={caseNumber:'BO-2026-ABC123',subject:'Perfume dañado',description:'Mi perfume llegó roto. Ya adjunté una foto.',channel:'FORMULARIO_WEB'};
+const input={caseNumber:'BO-2026-ABC123',subject:'Perfume dañado',description:'Mi perfume llegó roto. Ya adjunté una foto.',channel:'FORMULARIO_WEB',contact:{name:'Cliente prueba',phone:'+56 912345678',email:'cliente@example.com',address:'Calle de prueba 123'}};
 const actor={uid:'user1',role:'EJECUTIVO',displayName:'Usuario',email:'usuario@test.local'};
 function setup(analyze) {
   const docs=new Map();const ref=path=>({path,collection:name=>({doc:id=>ref(path+'/'+name+'/'+id)})});
@@ -36,4 +36,27 @@ test('el mismo ID no permite cambiar relato o propietario, ni reabrir decisiones
   await assert.rejects(submit(input,{...actor,uid:'other'}),{status:409});
   docs.get('claims/'+input.caseNumber).status='RECHAZADO';
   assert.equal((await submit(input,actor)).analysisStatus,'RECHAZADO');assert.equal(calls,1);
+});
+
+test('contacto obligatorio validado en servidor, sin guardar casos incompletos',async()=>{
+  const {submit,docs}=setup(async()=>({status:'COMPLETADO'}));
+  for(const contact of [undefined,{...input.contact,name:' '},{...input.contact,email:'sin-correo'},{...input.contact,phone:'abcdefghi'},{...input.contact,address:' '}]) {
+    await assert.rejects(submit({...input,contact},actor),{status:400});
+  }
+  assert.equal(docs.size,0);
+});
+
+test('evidencias privadas persisten por separado y no aceptan HTML, exceso de tamaño ni más de 3',async()=>{
+  const {submit,docs}=setup(async()=>({status:'COMPLETADO'}));
+  const image={name:'foto.png',dataUrl:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII='};
+  for(const attachments of [[{name:'script.svg',dataUrl:'data:image/svg+xml;base64,PHN2Zz4='}],Array(4).fill(image),[{name:'grande.png',dataUrl:'data:image/png;base64,'+Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(181*1024)]).toString('base64')}]]) {
+    await assert.rejects(submit({...input,attachments},actor),{status:400});
+  }
+  await submit({...input,attachments:[image]},actor);
+  const claim=docs.get('claims/'+input.caseNumber);
+  assert.equal(claim.attachments.length,1);assert.equal(claim.attachments[0].dataUrl,undefined);
+  assert.equal(docs.get(`claims/${input.caseNumber}/attachments/${claim.attachments[0].id}`).dataUrl,image.dataUrl);
+  const previousContact=claim.contact;claim.contact={address:previousContact.address,email:previousContact.email,phone:previousContact.phone,name:previousContact.name};
+  await submit({...input,attachments:[image]},actor);
+  await assert.rejects(submit({...input,attachments:[image],contact:{...input.contact,address:'Otra calle 456'}},actor),{status:409});
 });

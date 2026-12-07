@@ -108,9 +108,9 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             </div>
 
             <div className="pt-8 border-t border-white/20 space-y-2 text-xs text-white/90">
-              <p className="font-medium text-white">Postventa asistida por IA</p>
+              <p className="font-medium text-white">Tu postventa, en un solo lugar</p>
               <p className="leading-relaxed text-white/85">
-                Registro trazable de casos, análisis con agentes de IA y aprobación de respuestas por administración.
+                Registra tu solicitud, adjunta antecedentes y conversa con el equipo encargado de dar seguimiento a tu caso.
               </p>
             </div>
           </div>

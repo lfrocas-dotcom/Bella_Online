@@ -7,6 +7,7 @@ import {
 } from '../types/claims';
 import { formatShortDate } from '../utils/formatters';
 import { StatusIndicator } from './StatusBadge';
+import { AdminCharts } from './AdminCharts';
 
 interface DashboardSummaryProps {
   profile: UserProfile;
@@ -127,6 +128,7 @@ export function DashboardSummary({
 
       }
 
+      {profile.role === 'SUPERVISOR' && <AdminCharts claims={claims} loading={loading}/>}
       {/* Tabla de Actividad Reciente */}
       <div className="bg-white border border-[#E7DDE1] rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E7DDE1] flex items-center justify-between gap-4">

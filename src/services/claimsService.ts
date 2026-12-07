@@ -24,6 +24,9 @@ import {
   CHANNEL_LABELS,
   FIELD_LIMITS,
   type ClaimChannel,
+  type ClaimContact,
+  type ClaimAttachment,
+  type ClaimMessage,
   type ClaimEventRecord,
   type ClaimRecord,
   type UserProfile,
@@ -195,13 +198,26 @@ export function subscribeToClaimEvents(
 
 export async function createClaimWithAudit(params: {
   subject: string; description: string; channel: ClaimChannel; profile: UserProfile; caseNumber?: string;
+  contact:ClaimContact; attachments:ClaimAttachment[];
 }): Promise<string> {
   const response = await postApi<{caseNumber:string; analysisStatus:string}>('/api/claims', {
     caseNumber: params.caseNumber || generateCaseNumber(), subject:params.subject.trim(),
-    description:params.description.trim(), channel:params.channel,
+    description:params.description.trim(), channel:params.channel, contact:params.contact, attachments:params.attachments,
   });
   return response.caseNumber;
 }
+
+export function subscribeToClaimMessages(claimId:string,onData:(messages:ClaimMessage[])=>void,onError:(error:Error)=>void):Unsubscribe {
+  return onSnapshot(collection(db,'claims',claimId,'messages'),snapshot=>{
+    const messages=snapshot.docs.map(item=>item.data() as ClaimMessage);
+    messages.sort((a,b)=>(a.createdAt?.toMillis()??0)-(b.createdAt?.toMillis()??0)||a.messageId.localeCompare(b.messageId));
+    onData(messages);
+  },onError);
+}
+
+export const sendClaimMessage=(claimId:string,text:string,messageId:string)=>postApi(`/api/claims/${claimId}/messages`,{text,messageId});
+export const saveClaimDraft=(claim:ClaimRecord,text:string)=>postApi(`/api/claims/${claim.caseNumber}/draft`,{text,draftVersion:claim.draftVersion,lastEventId:claim.lastEventId});
+export const deleteClaim=(claimId:string)=>postApi(`/api/claims/${claimId}/delete`,{});
 
 export async function submitSupervisorDecision(params: {
   claim: ClaimRecord;

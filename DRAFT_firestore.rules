@@ -70,7 +70,7 @@ service cloud.firestore {
           'executiveId', 'executiveName', 'executiveEmail',
           'draftResponse', 'draftVersion', 'isAiGenerated', 'lastEventId',
           'lastDecisionAt', 'lastDecisionByUid', 'lastDecisionByName',
-          'lastDecisionByEmail', 'lastDecisionReason', 'createdAt', 'updatedAt', 'aiSummary'
+          'lastDecisionByEmail', 'lastDecisionReason', 'createdAt', 'updatedAt', 'aiSummary', 'contact', 'attachments', 'deleting'
         ])
         && isValidId(data.caseNumber)
         && data.caseNumber == claimId
@@ -182,6 +182,7 @@ service cloud.firestore {
 
       allow update: if isSupervisor()
         && isValidId(claimId)
+        && existing().get('deleting', false) == false
         && isValidClaimFields(incoming(),claimId)
         && existing().status == 'PENDIENTE_APROBACION'
         && incoming().status in ['APROBADO','RECHAZADO']
@@ -213,6 +214,20 @@ service cloud.firestore {
       }
       match /analysisRuns/{runId} {
         allow read: if isSupervisor();
+        allow write: if false;
+      }
+
+      // Evidencias y conversación: solo propietario y administración. Escrituras validadas en servidor.
+      match /attachments/{attachmentId} {
+        allow read: if isSignedIn() && exists(/databases/$(database)/documents/claims/$(claimId)) && (
+          get(/databases/$(database)/documents/claims/$(claimId)).data.executiveId == request.auth.uid || isSupervisor()
+        );
+        allow write: if false;
+      }
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && exists(/databases/$(database)/documents/claims/$(claimId)) && (
+          get(/databases/$(database)/documents/claims/$(claimId)).data.executiveId == request.auth.uid || isSupervisor()
+        );
         allow write: if false;
       }
 

@@ -32,7 +32,7 @@ export function ClaimAnalysisPanel({ claimId, editable, analysis }: {
         {busy || running ? 'Analizando…' : state?.status === 'ERROR' || (state?.status === 'EN_CURSO' && !running) ? 'Reintentar análisis' : 'Reintentar análisis'}
       </button>}
     </div>
-    <p className="text-xs text-[#66545C]">Clasificación → búsqueda de políticas → redacción. La respuesta requiere revisión humana.</p>
+    <p className="text-xs text-[#66545C]">Clasificación → búsqueda de políticas → redacción. La respuesta pasa al área correspondiente para su revisión y aprobación.</p>
     {running && <p role="status" className="text-sm">Análisis en curso. Última etapa completada: {state?.stage || 'iniciando'}. Puedes volver a abrir este caso para consultar el resultado.</p>}
     {state?.status === 'EN_CURSO' && !running && <p className="text-sm text-amber-800">La ejecución dejó de responder. Puedes reintentar sin crear otro caso.</p>}
     {(error || requestError || current?.error) && <p role="alert" className="text-sm text-red-800">{error || requestError || current?.error?.message}</p>}

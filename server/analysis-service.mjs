@@ -20,7 +20,7 @@ export function createAnalysisService({ db, timestamp, analyze = analizarReclamo
     const runRef = ref.collection('analysisRuns').doc(runId);
     const acquired = await db.runTransaction(async tx => {
       const [claimSnap, stateSnap] = await Promise.all([tx.get(ref), tx.get(stateRef)]);
-      if (!claimSnap.exists) throw new HttpError(404, 'Caso no encontrado.');
+      if (!claimSnap.exists || claimSnap.data().deleting) throw new HttpError(404, 'Caso no encontrado.');
       const claim = claimSnap.data();
       if (!canAccess(claim, actor)) throw new HttpError(403, 'No tienes acceso a este caso.');
       if (!['PENDIENTE_APROBACION', 'DEVUELTO_CORRECCION'].includes(claim.status)) {
@@ -64,7 +64,7 @@ export function createAnalysisService({ db, timestamp, analyze = analizarReclamo
         const [currentSnap, stateSnap] = await Promise.all([tx.get(ref), tx.get(stateRef)]);
         const claim = currentSnap.data();
         if (stateSnap.data()?.runId !== runId) throw new HttpError(409, 'La ejecución fue reemplazada por un reintento.');
-        const stale = !claim || !unchanged(claim, acquired.claim);
+        const stale = !claim || claim.deleting || !unchanged(claim, acquired.claim);
         const status = stale ? 'DESACTUALIZADO' : 'COMPLETADO';
         tx.update(runRef, { status, result, completedAt: timestamp(), leaseUntil: 0 });
         tx.update(stateRef, { status, completedAt: timestamp(), leaseUntil: 0 });

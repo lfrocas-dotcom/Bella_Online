@@ -13,6 +13,7 @@ export type ClaimStatus =
   | 'DEVUELTO_CORRECCION';
 
 export type ClaimAction =
+  | 'BORRADOR_EDITADO'
   | 'ANALIZADO_IA'
   | 'CREADO'
   | 'RECHAZADO'
@@ -30,6 +31,9 @@ export interface UserProfile {
 }
 
 export interface ClaimRecord {
+  contact?: ClaimContact;
+  attachments?: Omit<ClaimAttachment,'dataUrl'>[];
+  deleting?: boolean;
   caseNumber: string;
   subject: string;
   description: string;
@@ -113,6 +117,7 @@ export const STATUS_LABELS: Record<ClaimStatus, string> = {
 };
 
 export const ACTION_LABELS: Record<ClaimAction, string> = {
+  BORRADOR_EDITADO: 'Respuesta editada por administración',
   ANALIZADO_IA: 'Borrador generado por IA',
   CREADO: 'Reclamo registrado',
   APROBADO: 'Borrador aprobado',
@@ -120,3 +125,7 @@ export const ACTION_LABELS: Record<ClaimAction, string> = {
   DEVUELTO_CORRECCION: 'Devuelto para corrección',
   REENVIADO_CORRECCION: 'Borrador corregido y reenviado',
 };
+
+export interface ClaimContact { name:string; phone:string; email:string; address:string }
+export interface ClaimAttachment { id?:string; name:string; dataUrl:string; mime?:string; size?:number }
+export interface ClaimMessage { messageId:string; text:string; senderId:string; senderName:string; senderRole:UserRole; createdAt:Timestamp|null }

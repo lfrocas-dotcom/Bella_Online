@@ -11,7 +11,7 @@ async function login(email:string){await signInWithEmailAndPassword(auth,email,'
 async function read(id:string){return(await getDoc(doc(db,'claims',id))).data() as ClaimRecord;}
 try{
  const user=await login('usuario@bella.local');
- const id=await createClaimWithAudit({subject:'Reclamo con análisis automático',description:'Recibí hoy mi perfume con el frasco roto y el contenido derramado. Ya adjunté una foto del producto y del embalaje. Mi pedido es el 45890. Necesito que revisen una solución.',channel:'FORMULARIO_WEB',profile:user});
+ const id=await createClaimWithAudit({subject:'Reclamo con análisis automático',description:'Recibí hoy mi perfume con el frasco roto y el contenido derramado. Ya adjunté una foto del producto y del embalaje. Mi pedido es el 45890. Necesito que revisen una solución.',channel:'FORMULARIO_WEB',profile:user,contact:{name:user.displayName,phone:'+56 912345678',email:user.email,address:'Calle prueba 123'},attachments:[]});
  console.log('Registro e inicio automático de IA:',id);
  let claim=await read(id);assert.equal(claim.isAiGenerated,true);assert.equal(claim.draftVersion,2);assert.equal(claim.status,'PENDIENTE_APROBACION');
  await assert.rejects(requestAnalysis(id),/administrador/);

@@ -130,3 +130,22 @@ La clave de esta tarea está en `.env.example`, que sí se incluye en el reposit
 Las pruebas locales no acreditan acceso al Firebase original ni un despliegue en producción. La validación de los 100 casos, incluidos 2, 84 y 96, queda pendiente hasta disponer del banco. Una cita literal valida la referencia al catálogo; la pertinencia de la respuesta sigue requiriendo revisión humana.
 
 Referencias técnicas: [Firebase Auth Emulator](https://firebase.google.com/docs/emulator-suite/connect_auth), [Firestore Emulator](https://firebase.google.com/docs/emulator-suite/connect_firestore), [verificación de tokens](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).
+
+## Actualización de seguimiento y atención (7 de diciembre de 2026)
+
+- Nuevos reclamos: nombre, teléfono, correo y dirección obligatorios, validados en navegador y servidor. Los casos antiguos siguen disponibles sin migración.
+- Evidencias: hasta tres JPG, PNG o WebP de 10 MB de entrada. El navegador las convierte a JPEG, reduce la resolución máxima a 1400 píxeles y comprime cada una a un máximo de 180 KB. El servidor valida tipo, firma, tamaño y cantidad. Cada imagen se guarda en un documento separado de `claims/{id}/attachments`, evitando el límite de tamaño del documento principal. Solo pueden leerlas el cliente propietario y administración. No se requiere configurar Firebase Storage. Las fotos se muestran al equipo; esta actualización no incorpora interpretación visual de las fotos por Gemini.
+- Seguimiento: conversación de texto por caso en `claims/{id}/messages`, visible en tiempo real para el cliente y los administradores. No son correos electrónicos ni WhatsApp. El servidor determina la identidad del remitente y evita duplicados cuando se reintenta un envío.
+- Revisión: el administrador puede editar la respuesta generada, guardarla y luego aprobarla. Guardar no la publica al cliente. La aprobación publica la versión revisada dentro del reclamo; no envía correo. Se registra versión e historial interno y se rechazan ediciones basadas en una versión antigua.
+- Eliminación: administrador y cliente propietario pueden eliminar definitivamente su caso, previa confirmación. Se borran el reclamo y sus subcolecciones, incluidas imágenes, mensajes, análisis e historial. Un marcador transaccional bloquea mensajes y ediciones mientras se completa el borrado y permite reintentar una eliminación interrumpida.
+- Vista del cliente: mensajes de derivación al área correspondiente, sin etapas internas ni eventos de generación/edición del borrador. El administrador conserva la trazabilidad de IA. La nueva instrucción de redacción evita la expresión «revisión humana» y menciones de procesos internos. No se reescriben automáticamente respuestas históricas ya aprobadas.
+- Dashboard de administración: gráficos de estados, ingresos de los últimos siete días y motivos de contacto; selector de período de 7 días, 30 días o historial completo. Datos reales, sin registros ficticios.
+
+### Publicar esta actualización
+
+1. Publicar el contenido completo de `firestore.rules` en Firebase Console > Firestore > Reglas. Se añaden lecturas privadas para `messages` y `attachments`, y compatibilidad con los nuevos campos en las aprobaciones.
+2. Subir a la raíz del repositorio las carpetas y archivos del ZIP de actualización, conservando sus rutas y reemplazando los existentes. No crear una carpeta contenedora adicional. El ZIP no contiene variables de entorno, credenciales, datos locales ni `node_modules`.
+3. Esperar a que finalicen GitHub Actions (frontend) y el nuevo despliegue de Render (backend). Si Render no despliega automáticamente: Manual Deploy > Deploy latest commit. Mantener las variables y el archivo secreto ya configurados en Render. Esta actualización no cambia las credenciales.
+4. Recargar la página publicada. Probar contacto obligatorio, imágenes, mensajes cliente/admin, edición y aprobación; eliminar únicamente un caso de prueba creado para esta comprobación.
+
+Verificación local de esta actualización: 34 pruebas de servidor y 16 de reglas de Firestore aprobadas; TypeScript y compilación Vite correctos. Las pruebas de reglas usan `demo-bella-rules`, sin escrituras en el proyecto publicado. No se pudo inspeccionar la interfaz con navegador en esta sesión porque su conexión no estaba disponible. La comprobación final en GitHub Pages y Render se hace después de subir los cambios.

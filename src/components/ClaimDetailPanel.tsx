@@ -6,6 +6,7 @@ import { ACTION_LABELS, FIELD_LIMITS, ROLE_LABELS, type ClaimEventRecord, type C
 import { formatServerTimestamp } from '../utils/formatters';
 import { StatusIndicator } from './StatusBadge';
 import { ClaimAnalysisPanel } from './ClaimAnalysisPanel';
+import { LoaderCircle, Trash2, TriangleAlert } from 'lucide-react';
 
 export function ClaimDetailPanel({claim,profile,onBack}:{claim:ClaimRecord;profile:UserProfile;onBack:()=>void}) {
   const admin=profile.role==='SUPERVISOR';
@@ -103,11 +104,12 @@ export function ClaimDetailPanel({claim,profile,onBack}:{claim:ClaimRecord;profi
       </li>)}</ol>
     </section>
     <section className="border border-red-200 bg-white rounded-xl p-6 space-y-3">
-      {confirmDelete?<><h2 className="font-semibold text-red-900">¿Eliminar este reclamo definitivamente?</h2>
+      {confirmDelete?<div className="ui-enter space-y-3"><h2 className="font-semibold text-red-900 flex items-center gap-2"><TriangleAlert className="w-5 h-5" aria-hidden="true"/>¿Eliminar este reclamo definitivamente?</h2>
         <p className="text-sm text-[#66545C]">Se eliminarán el reclamo, sus imágenes, mensajes e historial. Esta acción no se puede deshacer.</p>
-        <div className="flex flex-wrap gap-3"><button disabled={busy} onClick={remove} className="bg-red-700 text-white rounded-lg px-4 py-2 text-sm disabled:opacity-50">{busy?'Eliminando…':'Sí, eliminar reclamo'}</button>
-          <button disabled={busy} onClick={()=>setConfirmDelete(false)} className="border rounded-lg px-4 py-2 text-sm">Cancelar</button></div></>
-        :<button disabled={busy||editing} onClick={()=>{setConfirmDelete(true);setError('');}} className="text-sm text-red-800 disabled:opacity-50">Eliminar reclamo</button>}
+        <div className="flex flex-wrap gap-3"><button disabled={busy} onClick={remove} aria-busy={busy} className="inline-flex items-center gap-2 bg-red-700 text-white rounded-lg px-4 py-2 text-sm disabled:opacity-50">{busy?<LoaderCircle className="w-4 h-4 ui-spinner" aria-hidden="true"/>:<Trash2 className="w-4 h-4" aria-hidden="true"/>}{busy?'Eliminando…':'Sí, eliminar reclamo'}</button>
+          <button disabled={busy} onClick={()=>setConfirmDelete(false)} className="border rounded-lg px-4 py-2 text-sm">Cancelar</button></div></div>
+        :<div className="flex flex-wrap items-center gap-3"><button disabled={busy||editing} title="Eliminar definitivamente este reclamo y su seguimiento" onClick={()=>{setConfirmDelete(true);setError('');}} className="danger-button"><Trash2 className="w-4 h-4" aria-hidden="true"/>Eliminar reclamo</button>
+          <p className="text-xs text-[#66545C]">Se pedirá confirmación antes de eliminarlo.</p></div>}
       {!admin&&error&&<p role="alert" className="text-sm text-red-800">{error}</p>}
     </section>
   </div>;
